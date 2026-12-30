@@ -43,6 +43,10 @@ button.on{outline:3px solid #073b5c}
 #shopBox button:disabled{background:#1d6b39}
 #note{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);display:none;background:#000c;color:#fff;font-weight:800;border-radius:14px;padding:12px 20px;white-space:nowrap;pointer-events:none}
 </style>
+<style>
+#offer{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:none;background:#111e;border:1px solid #f5c542;border-radius:16px;color:#fff;text-align:center;padding:12px}
+#offer p{margin:0 0 8px;font-weight:800;font-size:18px}#offer button{min-width:110px}#offer #no{background:#555}
+</style>
 </head>
 <body>
 <div id="hud"><span id="score" dir="ltr"></span><span id="hearts"></span></div>
@@ -55,7 +59,7 @@ button.on{outline:3px solid #073b5c}
 <div class="panel" id="pSet"><div><h2>الإعدادات</h2><div id="chars"></div><button class="alt" id="snd">🔊 الصوت شغال</button><br><button id="back1">رجوع</button></div></div>
 <div class="panel" id="pQuit"><div><h2>سلام 👋</h2><p>تقدر تقفل الصفحة دلوقتي.</p><button id="back2">رجوع</button></div></div>
 </div>
-<div id="money">💵 $0</div><button id="leave">🚪 خروج</button><button id="raid">💰 اقتحام البنك</button><div id="shopBox"></div><div id="note"></div>
+<div id="money">💵 $0</div><button id="leave">🚪 خروج</button><button id="raid">💰 اقتحام البنك</button><div id="shopBox"></div><div id="note"></div><div id="offer"><p>تشتغل معايا؟</p><button id="yes">آه</button><button id="no">لا</button></div>
 <div id="menu"><div id="box">
 <h2 id="title">🏖️ مغامرة الشاطئ 3D</h2>
 <p id="msg">اسحب على الشمال عشان تتحرك، وعلى اليمين عشان تلف الكاميرا، وقرّب من الناس ودوس 👋 عشان تسلّم. اجمع ١٥ صدفة ونجمة، وابعد عن الكابوريا 🦀 والقناديل 🪼</p>
@@ -292,7 +296,7 @@ function carTalk(){for(const c of cars){const b=c.bub;v.copy(c.position);v.y+=2.
  b.textContent=c.text;b.style.display='block';b.style.transform='translate('+clamp((v.x+1)/2*innerWidth,90,innerWidth-90)+'px,'+((1-v.y)/2*innerHeight)+'px) translate(-50%,-100%)'}}
 /* game */
 let sound=true,who='boy',hero,items=[],foes=[],score=0,hearts=3,safe=0,run=false,t=0,step=0,joy=null,keys={};
-function makeHero(){if(hero)S.remove(hero);hero=who=='girl'?person(0,'#d99a6c',0,true,'woman'):person(0,'#d99a6c',0,false,'citizen');hero.position.set(0,0,7)}
+function makeHero(){if(hero)S.remove(hero);hero=who=='girl'?person(0,'#d99a6c',0,true,'woman'):person(0,'#d99a6c',0,false,'citizen');hero.position.set(0,0,7);if(typeof dressHero=='function')dressHero()}
 function shell(){const g=new T.Group();part('dome','#ff9aa2',0,0,0,.45,.35,.4,g);part('ball','#fff0e6',0,.05,.35,.15,.1,.15,g);return g}
 const starShape=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5,r=i%2?.25:.6;starShape[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r)}
 const starGeo=new T.ExtrudeGeometry(starShape,{depth:.18,bevelEnabled:false});
@@ -359,7 +363,7 @@ function frame(dt){
  if(waveUntil>t){hero.arms[1].rotation.z=2.5+Math.sin(t*10)*.35;hero.arms[1].rotation.x=0}else hero.arms[1].rotation.z=0;
  sun.position.set(p.x+9,16,p.z-8);sun.target.position.set(p.x,0,p.z);
  hero.visible=!(run&&safe>0&&Math.floor(t*10)%2);
- const sn=Math.sin(yaw),cs=Math.cos(yaw);look.set(p.x-sn*4,.8,p.z-cs*4);const flatD=Math.cos(pitch)*11;cam.position.set(look.x+sn*flatD,.8+Math.sin(pitch)*11,look.z+cs*flatD);cam.lookAt(look);places();cam.updateMatrixWorld();social();carTalk();
+ const sn=Math.sin(yaw),cs=Math.cos(yaw);look.set(p.x-sn*4,.8,p.z-cs*4);const flatD=Math.cos(pitch)*11;cam.position.set(look.x+sn*flatD,.8+Math.sin(pitch)*11,look.z+cs*flatD);cam.lookAt(look);places();quest();cam.updateMatrixWorld();social();carTalk();
  R.render(S,cam)
 }
 /* bank and weapons shop */
@@ -446,7 +450,7 @@ const money=n=>'$'+n.toLocaleString('en-US');
 function showCash(){$('money').textContent='💵 '+money(cash);$('cash').textContent=cash.toLocaleString('en-US')}
 function note(msg){$('note').textContent=msg;$('note').style.display='block';noteUntil=t+2}
 function drawShop(){$('shopBox').innerHTML='';for(const[id,name,price]of ITEMS){const b=document.createElement('button');b.textContent=owned[id]?name+' ✓':name+' '+money(price);b.disabled=!!owned[id];
- b.onclick=()=>{if(owned[id])return;if(cash<price){note('فلوسك مش كفاية');return}cash-=price;owned[id]=true;showCash();drawShop();note('اشتريت '+name)};$('shopBox').appendChild(b)}}
+ b.onclick=()=>{if(owned[id])return;if(cash<price){note('فلوسك مش كفاية');return}cash-=price;owned[id]=true;dressHero();showCash();drawShop();note('اشتريت '+name)};$('shopBox').appendChild(b)}}
 function travel(to){const from=zone;zone=to;cam.fov=to?80:62;cam.updateProjectionMatrix();stopJoy();look2=null;S.background.set(to?to.bg:'#9fdcff');S.fog.color.copy(S.background);
  if(to){hero.position.set(to.ox,0,to.d/2-1.8);yaw=0;pitch=.55;hero.rotation.y=0;raided=false;vaultGold.visible=true}
  else if(from){hero.position.set(from.door,0,29);yaw=0;pitch=.37;hero.rotation.y=0}
@@ -460,6 +464,32 @@ function places(){const p=hero.position,x=zone?p.x-zone.ox:p.x;
  $('raid').style.display=run&&zone===BANK&&!raided&&Math.hypot(x-6.5,p.z+5)<3.2?'block':'none';
  const atShop=run&&zone===SHOP&&(p.z<-1.5||x>4.5||(x<-2&&p.z<3.5));$('shopBox').style.display=atShop?'flex':'none';
  if(t>noteUntil)$('note').style.display='none'}
+/* job offer outside the weapons shop */
+const boss=person(0,'#c98d66',0,false,'mafia');boss.position.set(SHOP.door+2.8,0,29);const bossBub=bubble(),mark=new T.Mesh(new T.OctahedronGeometry(.18),new T.MeshBasicMaterial({color:'#ffd21f'}));S.add(mark);
+let job=null,declined=false,bossText='',bossUntil=0;
+function bossSay(msg,sec){bossText=msg;bossUntil=t+sec}
+function dressHero(){if(!hero)return;const b=hero.body;if(b.gear)b.remove(b.gear);const g=b.gear=new T.Group();b.add(g);
+ const s=owned.large?1.3:owned.medium?1.12:owned.small?.95:0;
+ if(s){const col=owned.large?'#1c1c20':owned.medium?'#4b4a2e':'#26272d',r=.15*s,w=.46*s,z=.17+r;
+  const c=part('cyl',col,0,1.28,z,r,w,r,g);c.rotation.z=Math.PI/2;for(const x of[-1,1])part('ball',col,x*w/2,1.28,z,r*.45,r,r,g);part('box','#c9a45c',0,1.28+r,z,w*.7,.015,.03,g);
+  for(const x of[-.13,.13]){part('box','#08080a',x,1.45,-.19,.05,.4,.025,g);part('box','#08080a',x,1.655,.02,.05,.03,.44,g);part('box','#08080a',x,1.52,.19,.05,.27,.025,g)}
+  const d=part('box','#08080a',0,1.3,-.195,.05,.52,.02,g);d.rotation.z=.75;part('box','#08080a',0,1.1,0,.47,.05,.41,g).visible=false;part('box','#08080a',0,1.1,-.19,.36,.045,.025,g)}
+ if(owned.pistol){part('box','#3a2a1c',.215,.93,-.02,.07,.2,.13,g);part('box','#15161a',.225,1.07,.01,.06,.13,.08,g).rotation.x=-.25;part('box','#2a2c31',.225,1.12,-.04,.065,.06,.17,g)}}
+function answer(yes){$('offer').style.display='none';
+ if(!yes){declined=true;bossSay('براحتك.. لو غيرت رأيك أنا هنا',4);return}
+ job='bag';cash+=50;owned.pistol=true;showCash();drawShop();dressHero();note('أخدت $50 ومسدس 🔫');bossSay('خد الـ$50 والمسدس.. ادخل اشتري شنطة صغيرة',7)}
+$('yes').onclick=()=>answer(true);$('no').onclick=()=>answer(false);
+function quest(){const p=hero.position,d=zone?99:Math.hypot(p.x-boss.position.x,p.z-boss.position.z);
+ if(d>4.5)declined=false;
+ const offer=run&&!job&&!declined&&d<2.8;$('offer').style.display=offer?'block':'none';
+ if(job=='bag'&&(owned.small||owned.medium||owned.large)){job='done';bossSay('تمام كده.. الشنطة لايقة عليك 😎 استنى أوامري',6)}
+ if(d<6){boss.rotation.y=Math.atan2(boss.position.x-p.x,boss.position.z-p.z)}
+ mark.visible=!job;mark.position.set(boss.position.x,2.65+Math.sin(t*4)*.1,boss.position.z);mark.rotation.y=t*3;
+ const msg=offer?'تعالى.. تشتغل معايا؟':t<bossUntil||(job&&d<4)?(t<bossUntil?bossText:job=='bag'?'روح اشتري الشنطة من المحل':'استنى أوامري'):'';
+ v.copy(boss.position);v.y+=2.4;const far=v.distanceTo(cam.position);v.project(cam);
+ if(!run||zone||!msg||far>22||v.z>1||Math.abs(v.y)>.95){bossBub.style.display='none';return}
+ bossBub.textContent=msg;bossBub.style.display='block';bossBub.style.whiteSpace='normal';bossBub.style.width='200px';bossBub.style.textAlign='center';
+ bossBub.style.transform='translate('+clamp((v.x+1)/2*innerWidth,110,innerWidth-110)+'px,'+((1-v.y)/2*innerHeight)+'px) translate(-50%,-100%)'}
 drawShop();
 reset();run=false;$('go').disabled=false;
 /* lobby */
@@ -469,7 +499,7 @@ $('play').onclick=()=>{$('lobby').style.display='none';$('go').click()};
 $('set').onclick=$('gear').onclick=()=>show('pSet',1);$('back1').onclick=()=>show('pSet',0);
 $('quit').onclick=()=>show('pQuit',1);$('back2').onclick=()=>show('pQuit',0);
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊 الصوت شغال':'🔇 الصوت مقفول'};
-$('home').onclick=()=>{if(zone)travel(null);$('raid').style.display=$('shopBox').style.display='none';run=false;stopJoy();look2=null;show('menu',0);$('hi').style.display='none';document.querySelectorAll('.bub').forEach(b=>b.style.display='none');$('lobby').style.display='block'};
+$('home').onclick=()=>{$('offer').style.display=bossBub.style.display='none';if(zone)travel(null);$('raid').style.display=$('shopBox').style.display='none';run=false;stopJoy();look2=null;show('menu',0);$('hi').style.display='none';document.querySelectorAll('.bub').forEach(b=>b.style.display='none');$('lobby').style.display='block'};
 let last=0;
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if($('lobby').style.display=='none')frame(dt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
